@@ -5,18 +5,31 @@ import {
   Home, UserRound, Bell, ChevronLeft, Play,
   Sparkles, Target, BookMarked, ArrowRight,
   CheckCircle2, XCircle, Lock, RotateCcw,
-  Leaf, Award
+  Leaf, Award, Download
 } from 'lucide-react'
 import ThreeDLab from './ThreeDLab'
 import './App.css'
 
 const OWNER = 'رباب سماحه مختار'
+const STORAGE_KEY = 'landscape-app-progress'
+
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    return saved ? JSON.parse(saved) : {}
+  } catch {
+    return {}
+  }
+}
+
+const initialProgress = loadProgress()
 
 const subjects = [
   { name: 'علم النبات', detail: '7 مستويات علمية', icon: Leaf, color: 'green' },
   { name: 'الكيمياء', detail: 'المحاضرات والاختبارات', icon: Layers3, color: 'purple' },
   { name: 'الفيزياء', detail: 'المحاضرات والاختبارات', icon: GraduationCap, color: 'blue' },
-  { name: 'الرياضيات', detail: 'المحاضرات والاختبارات', icon: BookOpen, color: 'pink' }
+  { name: 'الرياضيات', detail: 'المحاضرات والاختبارات', icon: BookOpen, color: 'pink' },
+  { name: 'الهندسة الزراعية', detail: '5 فصول علمية', icon: GraduationCap, color: 'green' }
 ]
 
 const summaries = [
@@ -55,7 +68,198 @@ const summaries = [
   { level: 7, title: 'اللاميناريا Laminaria', content: 'من الطحالب البنية التي تعد مصدرًا مهمًا لاستخلاص اليود.' },
   { level: 7, title: 'النوستوك Nostoc', content: 'من الطحالب الخضراء المزرقة القادرة على تثبيت النيتروجين الجوي، مما يساهم في زيادة خصوبة التربة.' }
 ]
+const agriculturalSummaries = [
+  {
+    level: 1,
+    title: 'آلات تجهيز الأرض والحرث',
+    content: 'تُستخدم آلات تجهيز الأرض لتفكيك التربة وتقليبها وتهيئتها للزراعة. ومن أهمها المحاريث، ومنها المحراث القلاب المطرحي الذي يعمل على قطع شريحة من التربة وقلبها. ويُراعى عند اختيار آلة الحرث نوع التربة وحالتها والغرض من العملية.'
+  },
+  {
+    level: 1,
+    title: 'أجزاء المحراث القلاب المطرحي',
+    content: 'يتكون المحراث القلاب المطرحي من أجزاء تعمل معًا لقطع التربة ورفعها وقلبها، ومن أهم الأجزاء سلاح المحراث والمطرحة واللوح المنزلق والإطار. تختلف وظيفة كل جزء بحسب تصميم المحراث.'
+  },
+  {
+    level: 2,
+    title: 'آلات البذر والزراعة والتسطير',
+    content: 'تُستخدم آلات البذر لوضع البذور في التربة بطريقة منتظمة. وتساعد آلات التسطير على توزيع البذور في صفوف، مع التحكم في معدل التقاوي وعمق الزراعة وتغطية البذور بالتربة.'
+  },
+  {
+    level: 2,
+    title: 'أهمية انتظام الزراعة',
+    content: 'يساعد انتظام توزيع البذور وعمق الزراعة على تحسين ظروف الإنبات وتقليل التزاحم بين النباتات. ويجب ضبط آلة الزراعة وفق نوع البذور وطبيعة الأرض.'
+  },
+  {
+    level: 3,
+    title: 'نظم الري السطحي',
+    content: 'يعتمد الري السطحي على انتقال المياه فوق سطح التربة بفعل الجاذبية. ومن صوره الري بالأحواض والشرائح والخطوط. ويتأثر نجاحه بتسوية الأرض ونوع التربة ومعدل تصرف المياه.'
+  },
+  {
+    level: 3,
+    title: 'مميزات ومحددات الري السطحي',
+    content: 'يتميز الري السطحي ببساطة مكوناته وإمكانية استخدامه في الأراضي المناسبة، لكن سوء التسوية أو عدم انتظام توزيع المياه قد يؤدي إلى اختلاف كمية المياه التي تصل إلى أجزاء الحقل.'
+  },
+  {
+    level: 4,
+    title: 'نظم الري بالتنقيط',
+    content: 'يعتمد الري بالتنقيط على توصيل المياه بكميات صغيرة ومتكررة بالقرب من منطقة جذور النبات من خلال شبكة تضم مصدر المياه وخطوط الأنابيب والنقاطات. ويساعد ذلك على توجيه المياه إلى منطقة الجذور.'
+  },
+  {
+    level: 4,
+    title: 'مكونات شبكة الري بالتنقيط',
+    content: 'تتضمن الشبكة عادة وحدة تحكم وترشيح، وخطوطًا رئيسية وفرعية، وخطوطًا جانبية ونقاطات. ويُعد الترشيح والصيانة الدورية من الأمور المهمة للمحافظة على انتظام التصرف ومنع انسداد النقاطات.'
+  },
+  {
+    level: 5,
+    title: 'نظم الري بالرش',
+    content: 'يعتمد الري بالرش على ضخ المياه خلال شبكة من الأنابيب ثم توزيعها في صورة قطرات تشبه المطر بواسطة الرشاشات. ويتأثر انتظام التوزيع بضغط التشغيل ونوع الرشاش والمسافات بين الرشاشات والظروف الجوية.'
+  },
+  {
+    level: 5,
+    title: 'آلات رش المبيدات',
+    content: 'تُستخدم آلات رش المبيدات لتوزيع محلول الرش على النباتات أو الأسطح المستهدفة. ومن أجزائها خزان المحلول والمضخة والمرشحات ومنظم الضغط والأنابيب والبشبوريات. ويجب معايرة آلة الرش واتباع تعليمات السلامة والملصق المعتمد للمبيد.'
+  }
+]
 
+const agriculturalLevelsData = [
+  {
+    id: 1,
+    title: 'آلات تجهيز الأرض والحرث',
+    icon: '🚜',
+    questions: [
+      {
+        type: 'mcq',
+        q: 'ما الهدف الأساسي من عملية الحرث؟',
+        options: [
+          'تهيئة التربة للزراعة',
+          'حصاد المحصول',
+          'تجفيف البذور'
+        ],
+        correct: 0,
+        explanation: 'تعمل عملية الحرث على تفكيك التربة وتهيئتها لاستقبال البذور ونمو النباتات.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما الوظيفة الأساسية للمحراث القلاب المطرحي؟',
+        options: [
+          'قطع شريحة من التربة وقلبها',
+          'توزيع البذور في صفوف',
+          'ضخ المياه إلى الحقل'
+        ],
+        correct: 0,
+        explanation: 'يقوم المحراث القلاب المطرحي بقطع شريحة التربة ورفعها وقلبها.'
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: 'آلات البذر والزراعة والتسطير',
+    icon: '🌱',
+    questions: [
+      {
+        type: 'mcq',
+        q: 'ما الوظيفة الأساسية لآلة التسطير؟',
+        options: [
+          'وضع البذور في صفوف منتظمة',
+          'قلب التربة',
+          'رش المبيدات'
+        ],
+        correct: 0,
+        explanation: 'تعمل آلة التسطير على توزيع البذور في صفوف مع ضبط عمق الزراعة ومعدل التقاوي.'
+      },
+      {
+        type: 'tf',
+        q: 'يساعد ضبط عمق الزراعة على توفير ظروف مناسبة لإنبات البذور.',
+        options: ['صح', 'خطأ'],
+        correct: 0,
+        explanation: 'عمق الزراعة من العوامل المؤثرة في الإنبات وظهور البادرات.'
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: 'نظم الري السطحي',
+    icon: '💧',
+    questions: [
+      {
+        type: 'mcq',
+        q: 'على أي قوة يعتمد انتقال المياه في الري السطحي؟',
+        options: [
+          'قوة الجاذبية',
+          'الطاقة الشمسية مباشرة',
+          'ضغط الهواء داخل الأنابيب'
+        ],
+        correct: 0,
+        explanation: 'تتحرك المياه على سطح الأرض في نظم الري السطحي بفعل الجاذبية.'
+      },
+      {
+        type: 'mcq',
+        q: 'أي مما يلي يُعد من صور الري السطحي؟',
+        options: [
+          'الري بالأحواض',
+          'الري بالتنقيط',
+          'الري بالرش'
+        ],
+        correct: 0,
+        explanation: 'الري بالأحواض من طرق الري السطحي، إلى جانب الري بالشرائح والخطوط.'
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: 'نظم الري بالتنقيط',
+    icon: '🌿',
+    questions: [
+      {
+        type: 'mcq',
+        q: 'أين توصل المياه في نظام الري بالتنقيط؟',
+        options: [
+          'بالقرب من منطقة جذور النبات',
+          'إلى جميع أجزاء الحقل على هيئة أمطار',
+          'إلى أعلى أوراق النبات فقط'
+        ],
+        correct: 0,
+        explanation: 'يوصل نظام التنقيط المياه بكميات صغيرة بالقرب من منطقة الجذور.'
+      },
+      {
+        type: 'tf',
+        q: 'تساعد المرشحات في شبكة الري بالتنقيط على تقليل الشوائب التي قد تسبب انسداد النقاطات.',
+        options: ['صح', 'خطأ'],
+        correct: 0,
+        explanation: 'الترشيح من العمليات المهمة لحماية النقاطات والمحافظة على انتظام خروج المياه.'
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: 'الري بالرش وآلات رش المبيدات',
+    icon: '🚿',
+    questions: [
+      {
+        type: 'mcq',
+        q: 'كيف توزع المياه في نظام الري بالرش؟',
+        options: [
+          'في صورة قطرات تشبه المطر',
+          'من خلال غمر سطح الحقل بالكامل',
+          'عن طريق نقاطات بجوار الجذور فقط'
+        ],
+        correct: 0,
+        explanation: 'تقوم الرشاشات بتوزيع المياه في صورة قطرات تشبه المطر.'
+      },
+      {
+        type: 'mcq',
+        q: 'أي جزء من آلة رش المبيدات يُستخدم لرفع ضغط سائل الرش؟',
+        options: [
+          'المضخة',
+          'خزان المحلول فقط',
+          'الإطار'
+        ],
+        correct: 0,
+        explanation: 'تعمل المضخة على تحريك سائل الرش وتوفير الضغط اللازم لتشغيل نظام الرش.'
+      }
+    ]
+  }
+]
 const levelsData = [
   {
     id: 1, title: 'عالم الطحالب والبدائيات', icon: '🧪',
@@ -290,29 +494,123 @@ const levelsData = [
   }
 ]
 
-const pages = ['الرئيسية', 'المواد', 'الاختبارات', 'الملخصات', 'المعمل 3D', 'حسابي']
-const pageIcons = [Home, BookOpen, ClipboardList, BookMarked, Leaf, UserRound]
+const pages = [
+  'الرئيسية',
+  'المواد',
+  'الاختبارات',
+  'الملخصات',
+  'المذاكرة',
+  'مستوايا',
+  'المعمل 3D',
+  'حسابي'
+]
+
+const pageIcons = [
+  Home,
+  BookOpen,
+  ClipboardList,
+  BookMarked,
+  Clock3,
+  ChartNoAxesCombined,
+  Leaf,
+  UserRound
+]
 
 function App() {
+  const [showIntro, setShowIntro] = useState(true)
+  const [installPrompt, setInstallPrompt] = useState(null)
+
+  useEffect(() => {
+    const handleInstall = (event) => {
+      event.preventDefault()
+      setInstallPrompt(event)
+    }
+
+    window.addEventListener('beforeinstallprompt', handleInstall)
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .catch(error => console.log('PWA registration error:', error))
+      })
+    }
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleInstall)
+    }
+  }, [])
+
+  async function installApp() {
+    if (!installPrompt) {
+      alert('لو بتستخدم iPhone افتح قائمة المشاركة واختر إضافة إلى الشاشة الرئيسية.')
+      return
+    }
+
+    installPrompt.prompt()
+    await installPrompt.userChoice
+    setInstallPrompt(null)
+  }
+
   const [active, setActive] = useState('الرئيسية')
+  const [selectedSubject, setSelectedSubject] = useState('علم النبات')
   const [selectedLevel, setSelectedLevel] = useState(null)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState(null)
   const [answered, setAnswered] = useState(false)
   const [score, setScore] = useState(0)
   const [finished, setFinished] = useState(false)
-  const [unlocked, setUnlocked] = useState([1])
-  const [completed, setCompleted] = useState([])
-  const [quizSeconds, setSecondsForQuiz] = useState(0)
-  const [tasks, setTasks] = useState([
-    { text: 'مراجعة المحاضرة الأولى', done: false },
-    { text: 'حل اختبار علم النبات', done: false },
-    { text: 'قراءة الملخص', done: false }
-  ])
 
-  const level = levelsData.find(item => item.id === selectedLevel)
+  const [unlocked, setUnlocked] = useState(
+    initialProgress.unlocked || [1]
+  )
+
+  const [completed, setCompleted] = useState(
+    initialProgress.completed || []
+  )
+
+  const [bestScores, setBestScores] = useState(
+    initialProgress.bestScores || {}
+  )
+
+  const [studySeconds, setStudySeconds] = useState(
+    initialProgress.studySeconds || 0
+  )
+
+  const [quizSeconds, setSecondsForQuiz] = useState(0)
+
+  const [tasks, setTasks] = useState(
+    initialProgress.tasks || [
+      { text: 'مراجعة المحاضرة الأولى', done: false },
+      { text: 'حل اختبار علم النبات', done: false },
+      { text: 'قراءة الملخص', done: false }
+    ]
+  )
+
+ const activeLevelsData = selectedSubject === 'الهندسة الزراعية'
+  ? agriculturalLevelsData
+  : levelsData
+
+const activeSummaries = selectedSubject === 'الهندسة الزراعية'
+  ? agriculturalSummaries
+  : summaries
+
+const level = activeLevelsData.find(item => item.id === selectedLevel)
   const question = level?.questions[questionIndex]
   const doneTasks = tasks.filter(task => task.done).length
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        unlocked,
+        completed,
+        bestScores,
+        studySeconds,
+        tasks
+      }))
+    } catch (error) {
+      console.error('Landscape save error:', error)
+    }
+  }, [unlocked, completed, bestScores, studySeconds, tasks])
 
   useEffect(() => {
     if (!question || question.type !== 'timed' || answered || finished) return
@@ -359,11 +657,19 @@ function App() {
       setAnswered(false)
     } else {
       setFinished(true)
-      if (!completed.includes(level.id)) {
-        setCompleted(value => [...value, level.id])
-      }
+
+      setCompleted(value =>
+        value.includes(level.id) ? value : [...value, level.id]
+      )
+
+      setBestScores(value => ({
+        ...value,
+        [level.id]: Math.max(value[level.id] ?? 0, score)
+      }))
+
       const nextId = level.id + 1
-      if (nextId <= levelsData.length && !unlocked.includes(nextId)) {
+
+      if (nextId <= activeLevelsData.length && !unlocked.includes(nextId)) {
         setUnlocked(value => [...value, nextId])
       }
     }
@@ -395,6 +701,48 @@ function App() {
 
   return (
     <div className="app" dir="rtl">
+      {showIntro && (
+        <div className="intro-screen">
+          <div className="intro-glow"></div>
+
+          <div className="intro-content">
+            <div className="intro-logo">
+              <GraduationCap size={55} />
+            </div>
+
+            <span className="intro-small">WELCOME TO YOUR WORLD</span>
+
+            <h1>LANDSCAPE</h1>
+
+            <p>رحلتك نحو التفوق تبدأ من هنا</p>
+
+            <div className="intro-line"></div>
+
+            <span className="intro-owner">
+              تصميم وتطوير {OWNER}
+            </span>
+
+            <button
+              className="intro-start"
+              onClick={() => setShowIntro(false)}
+            >
+              ابدأ رحلتك
+              <ArrowRight size={19} />
+            </button>
+
+            <button
+              className="intro-install"
+              onClick={installApp}
+            >
+              <Download size={17} />
+              تثبيت التطبيق
+            </button>
+          </div>
+
+          <div className="intro-footer">LEARN • GROW • ACHIEVE</div>
+        </div>
+      )}
+
       <header className="topbar">
         <div className="brand">
           <div className="brand-icon"><GraduationCap size={25} /></div>
@@ -403,7 +751,9 @@ function App() {
             <span>رحلتك نحو التفوق</span>
           </div>
         </div>
+
         <div className="owner-mini">{OWNER}</div>
+
         <button className="icon-button" aria-label="الإشعارات">
           <Bell size={21} />
           <i />
@@ -416,8 +766,8 @@ function App() {
             <section className="welcome">
               <div>
                 <span className="eyebrow">مساحة نجاحك تبدأ هنا ✨</span>
-                <h2>أهلاً بيكي!</h2>
-                <p>كل خطوة صغيرة بتقربك من حلمك.</p>
+                <h2>أهلًا بك!</h2>
+                <p>كل خطوة صغيرة تقربك من حلمك.</p>
                 <small>تصميم وتطوير {OWNER}</small>
               </div>
               <div className="welcome-art"><GraduationCap size={58} /></div>
@@ -425,45 +775,68 @@ function App() {
 
             <section className="section">
               <div className="section-heading">
-                <div><h3>ملخص إنجازك</h3><p>تابعي تقدمك الدراسي</p></div>
+                <div>
+                  <h3>ملخص إنجازك</h3>
+                  <p>تابع تقدمك الدراسي</p>
+                </div>
                 <ChartNoAxesCombined size={23} />
               </div>
+
               <div className="stats">
                 <div className="stat-card">
                   <div className="stat-icon purple"><BookOpen /></div>
-                  <strong>{subjects.length}</strong><span>المواد الدراسية</span>
+                  <strong>{subjects.length}</strong>
+                  <span>المواد الدراسية</span>
                 </div>
+
                 <div className="stat-card">
                   <div className="stat-icon pink"><Clock3 /></div>
-                  <strong>0</strong><span>ساعات المذاكرة</span>
+                  <strong>{(studySeconds / 3600).toFixed(1)}</strong>
+                  <span>ساعات المذاكرة</span>
                 </div>
+
                 <div className="stat-card">
                   <div className="stat-icon blue"><ClipboardList /></div>
-                  <strong>{completed.length}</strong><span>المستويات المكتملة</span>
+                  <strong>{completed.length}</strong>
+                  <span>المستويات المكتملة</span>
                 </div>
               </div>
             </section>
 
             <section className="goal-card">
               <div className="goal-top">
-                <div><span>مهامك اليومية</span><h3>إنجازك اليومي</h3></div>
+                <div>
+                  <span>مهامك اليومية</span>
+                  <h3>إنجازك اليومي</h3>
+                </div>
                 <div className="target-icon"><Target size={27} /></div>
               </div>
+
               <div className="progress-info">
                 <span>تقدم المهام</span>
-                <strong>{Math.round(doneTasks / tasks.length * 100)}%</strong>
+                <strong>
+                  {tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0}%
+                </strong>
               </div>
+
               <div className="progress-track">
-                <div style={{ width: `${doneTasks / tasks.length * 100}%` }} />
+                <div style={{
+                  width: `${tasks.length ? doneTasks / tasks.length * 100 : 0}%`
+                }} />
               </div>
-              <p>كل مهمة تنجزيها تقربك من هدفك.</p>
+
+              <p>كل مهمة تنجزها تقربك من هدفك.</p>
             </section>
 
             <section className="section">
               <div className="section-heading">
-                <div><h3>خدماتك الدراسية</h3><p>كل أدواتك في مكان واحد</p></div>
+                <div>
+                  <h3>خدماتك الدراسية</h3>
+                  <p>كل أدواتك في مكان واحد</p>
+                </div>
                 <Sparkles size={22} />
               </div>
+
               <div className="services-grid">
                 {[
                   ['الاختبارات', ClipboardList, 'purple'],
@@ -472,9 +845,16 @@ function App() {
                   ['مؤقت المذاكرة', Clock3, 'green'],
                   ['المعمل ثلاثي الأبعاد', Leaf, 'green']
                 ].map(([name, Icon, color]) => (
-                  <button className="service-card" key={name} onClick={() => openService(name)}>
-                    <div className={`service-icon ${color}`}><Icon size={25} /></div>
-                    <span>{name}</span><ChevronLeft size={17} />
+                  <button
+                    className="service-card"
+                    key={name}
+                    onClick={() => openService(name)}
+                  >
+                    <div className={`service-icon ${color}`}>
+                      <Icon size={25} />
+                    </div>
+                    <span>{name}</span>
+                    <ChevronLeft size={17} />
                   </button>
                 ))}
               </div>
@@ -482,17 +862,29 @@ function App() {
 
             <section className="section">
               <div className="section-heading">
-                <div><h3>مهام اليوم</h3><p>خططي ليومك وحققي أهدافك</p></div>
+                <div>
+                  <h3>مهام اليوم</h3>
+                  <p>خطط ليومك وحقق أهدافك</p>
+                </div>
                 <CalendarDays size={22} />
               </div>
+
               {tasks.map((task, i) => (
                 <label className="task" key={i}>
                   <input
                     type="checkbox"
                     checked={task.done}
-                    onChange={e => setTasks(value => value.map((item, index) => index === i ? { ...item, done: e.target.checked } : item))}
+                    onChange={e => setTasks(value =>
+                      value.map((item, index) =>
+                        index === i
+                          ? { ...item, done: e.target.checked }
+                          : item
+                      )
+                    )}
                   />
-                  <span className={task.done ? 'task-done' : ''}>{task.text}</span>
+                  <span className={task.done ? 'task-done' : ''}>
+                    {task.text}
+                  </span>
                 </label>
               ))}
             </section>
@@ -500,9 +892,10 @@ function App() {
             <section className="timer-banner">
               <div>
                 <span>وقتك هو استثمارك</span>
-                <h3>ابدئي جلسة مذاكرة</h3>
+                <h3>ابدأ جلسة مذاكرة</h3>
                 <button onClick={() => navigate('المذاكرة')}>
-                  <Play size={16} fill="currentColor" /> ابدئي الآن
+                  <Play size={16} fill="currentColor" />
+                  ابدأ الآن
                 </button>
               </div>
               <Clock3 size={60} />
@@ -512,21 +905,42 @@ function App() {
 
         {active === 'المواد' && (
           <section className="page-section">
-            <div className="page-title"><h2>موادي الدراسية</h2><p>اختاري المادة لبدء رحلتك</p></div>
-            {subjects.map((subject) => {
+            <div className="page-title">
+              <h2>موادي الدراسية</h2>
+              <p>اختر المادة لبدء رحلتك</p>
+            </div>
+
+            {subjects.map(subject => {
               const Icon = subject.icon
+
               return (
-                <button className="subject-card" key={subject.name} onClick={() => navigate('الملخصات')}>
-                  <div className={`subject-icon ${subject.color}`}><Icon size={23} /></div>
+                <button
+                  className="subject-card"
+                  key={subject.name}
+                 onClick={() => {
+  setSelectedSubject(subject.name)
+  setSelectedLevel(null)
+  setFinished(false)
+  navigate('الملخصات')
+}}
+                >
+                  <div className={`subject-icon ${subject.color}`}>
+                    <Icon size={23} />
+                  </div>
+
                   <div className="subject-info">
                     <strong>{subject.name}</strong>
                     <span>{subject.detail}</span>
                   </div>
+
                   <ChevronLeft size={18} />
                 </button>
               )
             })}
-            <p className="owner-note">المحتوى الدراسي يضاف ويحدّث باستمرار.</p>
+
+            <p className="owner-note">
+              المحتوى الدراسي يضاف ويحدّث باستمرار.
+            </p>
           </section>
         )}
 
@@ -536,14 +950,17 @@ function App() {
               <>
                 <div className="page-title">
                   <h2>اختبارات المستويات</h2>
-                  <p>7 مستويات · 28 سؤالًا · تعلمي من كل إجابة</p>
+                  <p>{activeLevelsData.length} فصول · {activeLevelsData.reduce((total, item) => total + item.questions.length, 0)} أسئلة · تعلم من كل إجابة</p>
                 </div>
+
                 <div className="level-progress">
-                  <strong>{completed.length} / 7</strong>
+                  <strong>{completed.length} / {activeLevelsData.length}</strong>
                   <span>مستويات مكتملة</span>
                 </div>
-                {levelsData.map(item => {
+
+                {activeLevelsData.map(item => {
                   const isOpen = unlocked.includes(item.id)
+
                   return (
                     <button
                       className={`level-card ${!isOpen ? 'locked' : ''}`}
@@ -552,10 +969,19 @@ function App() {
                       disabled={!isOpen}
                     >
                       <span className="level-emoji">{item.icon}</span>
+
                       <span className="level-info">
-                        <strong>المستوى {item.id}: {item.title}</strong>
-                        <small>{item.questions.length} أسئلة · {completed.includes(item.id) ? 'تم الإكمال' : isOpen ? 'متاح الآن' : 'مغلق'}</small>
+                        <strong>
+                          المستوى {item.id}: {item.title}
+                        </strong>
+                        <small>
+                          {item.questions.length} أسئلة ·{' '}
+                          {completed.includes(item.id)
+                            ? `مكتمل · أفضل درجة ${bestScores[item.id] ?? 0}/${item.questions.length}`
+                            : isOpen ? 'متاح الآن' : 'مغلق'}
+                        </small>
                       </span>
+
                       {isOpen ? <ChevronLeft /> : <Lock />}
                     </button>
                   )
@@ -566,24 +992,42 @@ function App() {
             {selectedLevel && level && !finished && question && (
               <div className="quiz-card">
                 <button className="back-button" onClick={backToLevels}>
-                  <ArrowRight size={18} /> العودة للمستويات
+                  <ArrowRight size={18} />
+                  العودة للمستويات
                 </button>
+
                 <div className="quiz-meta">
                   <span>المستوى {level.id}</span>
-                  <span>السؤال {questionIndex + 1} من {level.questions.length}</span>
+                  <span>
+                    السؤال {questionIndex + 1} من {level.questions.length}
+                  </span>
                 </div>
+
                 <div className="progress-track">
-                  <div style={{ width: `${(questionIndex + 1) / level.questions.length * 100}%` }} />
+                  <div style={{
+                    width: `${(questionIndex + 1) / level.questions.length * 100}%`
+                  }} />
                 </div>
+
                 {question.type === 'timed' && (
-                  <div className="timer-chip"><Clock3 size={16} /> الوقت المتبقي: {quizSeconds} ثانية</div>
+                  <div className="timer-chip">
+                    <Clock3 size={16} />
+                    الوقت المتبقي: {quizSeconds} ثانية
+                  </div>
                 )}
+
                 <h3 className="question-text">{question.q}</h3>
+
                 <div className="answers">
                   {question.options.map((option, index) => {
                     let className = 'answer-option'
-                    if (answered && index === question.correct) className += ' correct'
-                    else if (answered && index === selectedAnswer) className += ' wrong'
+
+                    if (answered && index === question.correct) {
+                      className += ' correct'
+                    } else if (answered && index === selectedAnswer) {
+                      className += ' wrong'
+                    }
+
                     return (
                       <button
                         className={className}
@@ -593,21 +1037,44 @@ function App() {
                       >
                         <span>{['أ', 'ب', 'ج', 'د'][index]}</span>
                         {option}
-                        {answered && index === question.correct && <CheckCircle2 />}
-                        {answered && index === selectedAnswer && index !== question.correct && <XCircle />}
+
+                        {answered && index === question.correct && (
+                          <CheckCircle2 />
+                        )}
+
+                        {answered && index === selectedAnswer &&
+                          index !== question.correct && <XCircle />}
                       </button>
                     )
                   })}
                 </div>
+
                 {answered && (
                   <div className="answer-feedback">
-                    <strong>{selectedAnswer === question.correct ? '🎉 إجابة صحيحة! ممتازة' : '💡 راجعي المعلومة مرة أخرى'}</strong>
-                    <p><b>الإجابة الصحيحة:</b> {question.options[question.correct]}</p>
-                    <p><b>التفسير العلمي:</b> {question.explanation}</p>
+                    <strong>
+                      {selectedAnswer === question.correct
+                        ? '🎉 إجابة صحيحة! ممتاز'
+                        : '💡 راجع المعلومة مرة أخرى'}
+                    </strong>
+
+                    <p>
+                      <b>الإجابة الصحيحة:</b> {question.options[question.correct]}
+                    </p>
+
+                    <p>
+                      <b>التفسير العلمي:</b> {question.explanation}
+                    </p>
                   </div>
                 )}
-                <button className="primary-button" onClick={nextQuestion} disabled={!answered}>
-                  {questionIndex === level.questions.length - 1 ? 'إنهاء الاختبار' : 'السؤال التالي'}
+
+                <button
+                  className="primary-button"
+                  onClick={nextQuestion}
+                  disabled={!answered}
+                >
+                  {questionIndex === level.questions.length - 1
+                    ? 'إنهاء الاختبار'
+                    : 'السؤال التالي'}
                   <ChevronLeft size={18} />
                 </button>
               </div>
@@ -616,16 +1083,29 @@ function App() {
             {selectedLevel && finished && level && (
               <div className="result-card">
                 <div className="result-icon"><Award size={48} /></div>
-                <h2>أحسنتِ!</h2>
-                <p>أنهيتِ {level.title}</p>
-                <strong className="result-score">{score} / {level.questions.length}</strong>
+                <h2>أحسنت!</h2>
+                <p>أنهيت {level.title}</p>
+                <strong className="result-score">
+                  {score} / {level.questions.length}
+                </strong>
                 <p>درجتك في هذا المستوى</p>
+
                 <div className="result-message">
-                  {score === level.questions.length ? 'رائع! كل إجاباتك صحيحة 🌟' : 'استمري في المراجعة، وتقدري تعيدي الاختبار.'}
+                  {score === level.questions.length
+                    ? 'رائع! كل إجاباتك صحيحة 🌟'
+                    : 'استمر في المراجعة، ويمكنك إعادة الاختبار.'}
                 </div>
-                <button className="primary-button" onClick={backToLevels}>العودة للمستويات</button>
-                <button className="secondary-button" onClick={() => openLevel(level.id)}>
-                  <RotateCcw size={17} /> إعادة الاختبار
+
+                <button className="primary-button" onClick={backToLevels}>
+                  العودة للمستويات
+                </button>
+
+                <button
+                  className="secondary-button"
+                  onClick={() => openLevel(level.id)}
+                >
+                  <RotateCcw size={17} />
+                  إعادة الاختبار
                 </button>
               </div>
             )}
@@ -635,47 +1115,88 @@ function App() {
         {active === 'الملخصات' && (
           <section className="page-section">
             <div className="page-title">
-              <h2>الملخصات العلمية</h2>
-              <p>مراجعة مركزة للمحاضرات السبعة</p>
+              
+             <h2>ملخصات {selectedSubject}</h2>
+<p>
+  {selectedSubject === 'الهندسة الزراعية'
+    ? 'خمسة فصول للمراجعة والفهم والتدريب'
+    : 'مراجعة مركزة للمحاضرات السبعة'}
+</p>
             </div>
-            {[1, 2, 3, 4, 5, 6, 7].map(number => (
-              <div className="summary-group" key={number}>
-                <h3><span>{['🧪', '🌿', '🌲', '🍃', '🌸', '🔬', '🏆'][number - 1]}</span> المستوى {number}</h3>
-                {summaries.filter(item => item.level === number).map(item => (
-                  <details className="summary-card" key={item.title}>
-                    <summary>
-                      <BookMarked size={19} />
-                      <span>{item.title}</span>
-                      <ChevronLeft size={17} />
-                    </summary>
-                    <p>{item.content}</p>
-                  </details>
-                ))}
-              </div>
-            ))}
+
+            {Array.from(
+  { length: activeLevelsData.length },
+  (_, index) => index + 1
+).map(number => {
+  const currentLevel = activeLevelsData.find(item => item.id === number)
+
+  return (
+    <div className="summary-group" key={number}>
+      <h3>
+        <span>{currentLevel?.icon || '📚'}</span>
+        الفصل {number}: {currentLevel?.title}
+      </h3>
+
+      {activeSummaries
+        .filter(item => item.level === number)
+        .map(item => (
+          <details className="summary-card" key={item.title}>
+            <summary>
+              <BookMarked size={19} />
+              <span>{item.title}</span>
+              <ChevronLeft size={17} />
+            </summary>
+            <p>{item.content}</p>
+          </details>
+        ))}
+    </div>
+  )
+})}
           </section>
         )}
 
         {active === 'المعمل 3D' && <ThreeDLab />}
 
-        {active === 'المذاكرة' && <StudyTimer />}
+        {active === 'المذاكرة' && (
+          <StudyTimer
+            onStudySecond={() => setStudySeconds(value => value + 1)}
+          />
+        )}
 
         {active === 'مستوايا' && (
           <section className="page-section">
-            <div className="page-title"><h2>مستوايا الدراسي</h2><p>تابعي تقدمك في Landscape</p></div>
+            <div className="page-title">
+              <h2>مستواي الدراسي</h2>
+              <p>تابع تقدمك في Landscape</p>
+            </div>
+
             <div className="result-card">
               <ChartNoAxesCombined size={42} />
               <h2>{completed.length} من 7 مستويات</h2>
               <p>مستويات الاختبارات المكتملة</p>
-              <strong className="result-score">{Math.round(completed.length / 7 * 100)}%</strong>
+              <strong className="result-score">
+                {Math.round(completed.length / 7 * 100)}%
+              </strong>
+
               <div className="progress-track">
-                <div style={{ width: `${completed.length / 7 * 100}%` }} />
+                <div style={{
+                  width: `${completed.length / 7 * 100}%`
+                }} />
               </div>
+
+              <p>
+                إجمالي وقت المذاكرة: {(studySeconds / 3600).toFixed(1)} ساعة
+              </p>
             </div>
-            {levelsData.map(item => (
+
+            {activeLevelsData.map(item => (
               <div className="progress-row" key={item.id}>
                 <span>{item.icon} المستوى {item.id}</span>
-                <strong>{completed.includes(item.id) ? 'مكتمل ✓' : unlocked.includes(item.id) ? 'متاح' : 'مغلق'}</strong>
+                <strong>
+                  {completed.includes(item.id)
+                    ? `مكتمل · ${bestScores[item.id] ?? 0}/${item.questions.length}`
+                    : unlocked.includes(item.id) ? 'متاح' : 'مغلق'}
+                </strong>
               </div>
             ))}
           </section>
@@ -684,11 +1205,15 @@ function App() {
         {active === 'حسابي' && (
           <section className="page-section">
             <div className="profile-card">
-              <div className="profile-avatar"><GraduationCap size={42} /></div>
+              <div className="profile-avatar">
+                <GraduationCap size={42} />
+              </div>
               <h2>{OWNER}</h2>
               <p>صاحبة ومصممة تطبيق Landscape</p>
               <div className="profile-brand">Landscape</div>
-              <div className="profile-credit">بالعلم نصنع طريقنا نحو المستقبل ✨</div>
+              <div className="profile-credit">
+                بالعلم نصنع طريقنا نحو المستقبل ✨
+              </div>
             </div>
           </section>
         )}
@@ -702,6 +1227,7 @@ function App() {
       <nav className="bottom-nav">
         {pages.map((page, i) => {
           const Icon = pageIcons[i]
+
           return (
             <button
               key={page}
@@ -718,7 +1244,7 @@ function App() {
   )
 }
 
-function StudyTimer() {
+function StudyTimer({ onStudySecond }) {
   const [seconds, setSeconds] = useState(25 * 60)
   const [running, setRunning] = useState(false)
 
@@ -726,6 +1252,8 @@ function StudyTimer() {
     if (!running) return
 
     const timer = setInterval(() => {
+      onStudySecond?.()
+
       setSeconds(value => {
         if (value <= 1) {
           clearInterval(timer)
@@ -737,26 +1265,48 @@ function StudyTimer() {
     }, 1000)
 
     return () => clearInterval(timer)
-  }, [running])
+  }, [running, onStudySecond])
 
   const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0')
   const secondsText = String(seconds % 60).padStart(2, '0')
 
   return (
     <section className="page-section timer-page">
-      <div className="page-title"><h2>مؤقت المذاكرة</h2><p>ركزي في هدفك وخدي وقتك</p></div>
+      <div className="page-title">
+        <h2>مؤقت المذاكرة</h2>
+        <p>ركز في هدفك وخذ وقتك</p>
+      </div>
+
       <div className="timer-circle">
         <Clock3 size={35} />
         <strong>{minutesText}:{secondsText}</strong>
-        <span>{running ? 'وقت التركيز' : seconds === 0 ? 'انتهت الجلسة' : 'جلسة تركيز'}</span>
+        <span>
+          {running
+            ? 'وقت التركيز'
+            : seconds === 0 ? 'انتهت الجلسة' : 'جلسة تركيز'}
+        </span>
       </div>
-      <button className="primary-button" onClick={() => setRunning(value => !value)} disabled={seconds === 0}>
-        {running ? 'إيقاف مؤقت' : 'ابدئي المذاكرة'}
+
+      <button
+        className="primary-button"
+        onClick={() => setRunning(value => !value)}
+        disabled={seconds === 0}
+      >
+        {running ? 'إيقاف مؤقت' : 'ابدأ المذاكرة'}
         <Play size={17} />
       </button>
-      <button className="secondary-button" onClick={() => { setRunning(false); setSeconds(25 * 60) }}>
-        <RotateCcw size={17} /> إعادة ضبط
+
+      <button
+        className="secondary-button"
+        onClick={() => {
+          setRunning(false)
+          setSeconds(25 * 60)
+        }}
+      >
+        <RotateCcw size={17} />
+        إعادة ضبط
       </button>
+
       <p className="owner-note">Landscape · {OWNER}</p>
     </section>
   )
