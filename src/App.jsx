@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { supabase } from './lib/supabase'
 import {
   BookOpen, GraduationCap, ClipboardList, Clock3,
   Layers3, CalendarDays, ChartNoAxesCombined,
@@ -25,12 +26,24 @@ function loadProgress() {
 const initialProgress = loadProgress()
 
 const subjects = [
-  { name: 'علم النبات', detail: '7 مستويات علمية', icon: Leaf, color: 'green' },
-  { name: 'الكيمياء', detail: 'المحاضرات والاختبارات', icon: Layers3, color: 'purple' },
-  { name: 'الفيزياء', detail: 'المحاضرات والاختبارات', icon: GraduationCap, color: 'blue' },
-  { name: 'الرياضيات', detail: 'المحاضرات والاختبارات', icon: BookOpen, color: 'pink' },
- { name: 'الهندسة الزراعية', detail: '5 فصول علمية', icon: GraduationCap, color: 'green' },
-{ name: 'أساسيات الاقتصاد وإدارة الأعمال الزراعية', detail: '10 فصول علمية', icon: ChartNoAxesCombined, color: 'gold' }
+  {
+    name: 'علم النبات',
+    detail: '7 مستويات علمية',
+    icon: Leaf,
+    color: 'green'
+  },
+  {
+    name: 'الهندسة الزراعية',
+    detail: '5 فصول علمية',
+    icon: GraduationCap,
+    color: 'green'
+  },
+  {
+    name: 'أساسيات الاقتصاد وإدارة الأعمال الزراعية',
+    detail: '10 فصول علمية',
+    icon: ChartNoAxesCombined,
+    color: 'gold'
+  }
 ]
 
 const summaries = [
@@ -1639,6 +1652,85 @@ const pageIcons = [
 function App() {
   const [showIntro, setShowIntro] = useState(true)
   const [installPrompt, setInstallPrompt] = useState(null)
+  const [user, setUser] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [authMode, setAuthMode] = useState('login')
+  const [authEmail, setAuthEmail] = useState('')
+  const [authPassword, setAuthPassword] = useState('')
+  const [authFullName, setAuthFullName] = useState('')
+  const [authError, setAuthError] = useState('')
+  useEffect(() => {
+    let mounted = true
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (mounted) {
+        setUser(session?.user ?? null)
+        setAuthLoading(false)
+      }
+    })
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      setAuthLoading(false)
+    })
+
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
+  }, [])
+  async function handleAuthSubmit(e) {
+    e.preventDefault()
+    setAuthError('')
+
+    if (!authEmail.trim() || !authPassword.trim()) {
+      setAuthError('اكتبي البريد الإلكتروني وكلمة المرور')
+      return
+    }
+
+    if (authMode === 'signup' && !authFullName.trim()) {
+      setAuthError('اكتبي اسمك')
+      return
+    }
+
+    setAuthLoading(true)
+
+    try {
+      if (authMode === 'signup') {
+        const { error } = await supabase.auth.signUp({
+          email: authEmail.trim(),
+          password: authPassword,
+          options: {
+            data: {
+              full_name: authFullName.trim()
+            }
+          }
+        })
+
+        if (error) throw error
+
+        setAuthError('تم إنشاء الحساب. راجعي بريدك الإلكتروني لتأكيد التسجيل.')
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: authEmail.trim(),
+          password: authPassword
+        })
+
+        if (error) throw error
+      }
+    } catch (error) {
+      setAuthError(error.message || 'حدث خطأ، حاولي مرة أخرى')
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut()
+    if (error) setAuthError(error.message)
+  }
 
   useEffect(() => {
     const handleInstall = (event) => {
@@ -2364,20 +2456,87 @@ function revealEssayAnswer() {
         )}
 
         {active === 'حسابي' && (
-          <section className="page-section">
-            <div className="profile-card">
-              <div className="profile-avatar">
-                <GraduationCap size={42} />
-              </div>
-              <h2>{OWNER}</h2>
-              <p>صاحبة ومصممة تطبيق Landscape</p>
-              <div className="profile-brand">Landscape</div>
-              <div className="profile-credit">
-                بالعلم نصنع طريقنا نحو المستقبل ✨
-              </div>
-            </div>
-          </section>
-        )}
+  <section className="page-section">
+    <div className="profile-card">
+      <div className="profile-avatar">
+        <GraduationCap size={42} />
+      </div>
+
+      <h2>{OWNER}</h2>
+      <p>صاحبة ومصممة تطبيق Landscape</p>
+      <div className="profile-brand">Landscape</div>
+
+      {authLoading ? (
+        <p>جاري تحميل الحساب...</p>
+      ) : user ? (
+        <div className="account-details">
+          <h3>حساب الطالب</h3>
+          <p>
+            مرحبًا {user.user_metadata?.full_name || 'بك'}
+          </p>
+          <p>{user.email}</p>
+
+          <button onClick={handleLogout} className="primary-btn">
+            تسجيل الخروج
+          </button>
+        </div>
+      ) : (
+        <div className="account-details">
+          <h3>
+            {authMode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}
+          </h3>
+
+          <form onSubmit={handleAuthSubmit}>
+            {authMode === 'signup' && (
+              <input
+                type="text"
+                placeholder="الاسم بالكامل"
+                value={authFullName}
+                onChange={(e) => setAuthFullName(e.target.value)}
+              />
+            )}
+
+            <input
+              type="email"
+              placeholder="البريد الإلكتروني"
+              value={authEmail}
+              onChange={(e) => setAuthEmail(e.target.value)}
+            />
+
+            <input
+              type="password"
+              placeholder="كلمة المرور"
+              value={authPassword}
+              onChange={(e) => setAuthPassword(e.target.value)}
+            />
+
+            {authError && <p className="auth-error">{authError}</p>}
+
+            <button type="submit" disabled={authLoading}>
+              {authMode === 'login' ? 'دخول إلى حسابي' : 'إنشاء الحساب'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAuthMode(authMode === 'login' ? 'signup' : 'login')
+              setAuthError('')
+            }}
+          >
+            {authMode === 'login'
+              ? 'ليس لديك حساب؟ أنشئي حسابًا'
+              : 'لديك حساب بالفعل؟ تسجيل الدخول'}
+          </button>
+        </div>
+      )}
+
+      <div className="profile-credit">
+        بالعلم نصنع طريقنا نحو المستقبل ✨
+      </div>
+    </div>
+  </section>
+)}
       </main>
 
       <footer className="owner-footer">
