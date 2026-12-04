@@ -2813,6 +2813,29 @@ function revealEssayAnswer() {
         {active === 'الملخصات' && (
           <section className="page-section">
             <div className="page-title">
+              {selectedSubject === 'الرياضيات' && (
+  <div className="math-doctor">
+    <span>إشراف وتدريس</span>
+    <h2>د. محمد نصر</h2>
+    <p>مادة الرياضيات</p>
+  </div>
+)}
+
+{selectedSubject === 'علم النبات' && (
+  <div className="math-doctor">
+    <span>إشراف وتدريس</span>
+    <h2>د. مها كونه</h2>
+    <p>مادة علم النبات</p>
+  </div>
+)}
+
+{selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية' && (
+  <div className="math-doctor">
+    <span>إشراف وتدريس</span>
+    <h2>د. سامح شهاب</h2>
+    <p>أساسيات الاقتصاد وإدارة الأعمال الزراعية</p>
+  </div>
+)}
               
              <h2>ملخصات {selectedSubject}</h2>
 <p>
