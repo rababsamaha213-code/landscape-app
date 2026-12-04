@@ -1958,3 +1958,42 @@ body {
   margin: 0;
   font-size: 15px;
 }
+/* ===== Landscape — طبقة التحسينات ===== */
+
+/* نصوص أوضح على الموبايل */
+.owner-mini,
+.brand span,
+.stat-card span,
+.subject-info span,
+.level-info small { font-size: 11px; }
+
+.nav-item { font-size: 10px; }
+
+/* ملخصات الرياضيات: احترام الأسطر الجديدة */
+.summary-card p { white-space: pre-line; }
+
+/* نجوم الخلفية أهدى وبلون يناسب الأخضر */
+body::before {
+  color: rgba(164, 255, 199, .2);
+  opacity: .4;
+}
+
+/* منع تأثير الـ 3D اللي بيعلّق على اللمس */
+@media (hover: none) {
+  .service-card:hover,
+  .subject-card:hover,
+  .level-card:not(.locked):hover,
+  .stat-card:hover,
+  .primary-button:hover {
+    transform: none;
+  }
+}
+
+/* الشاشات الكبيرة: 3 كروت في الصف */
+@media (min-width: 600px) {
+  .services-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .service-card:last-child { grid-column: auto; }
+}
+
+/* لون التركيز يناسب الهوية */
+button:focus-visible { outline-color: var(--emerald-light); }

@@ -2141,11 +2141,8 @@ function App() {
 
     window.addEventListener('beforeinstallprompt', handleInstall)
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
-          .catch(error => console.log('PWA registration error:', error))
-      })
+   if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(console.error)
     }
 
     return () => {
@@ -2173,26 +2170,6 @@ function App() {
   const [showEssayAnswer, setShowEssayAnswer] = useState(false)
   const [score, setScore] = useState(0)
   const [finished, setFinished] = useState(false)
-  // تحديد بيانات المادة المختارة
-  const activeLevelsData =
-    selectedSubject === 'الرياضيات'
-      ? mathLevelsData
-      : selectedSubject === 'الهندسة الزراعية'
-        ? agriculturalLevelsData
-        : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
-          ? economicsLevelsData
-          : levelsData
-          const level = activeLevelsData.find(item => item.id === selectedLevel)
-const question = level?.questions?.[questionIndex]
-
-  const activeSummaries =
-    selectedSubject === 'الرياضيات'
-      ? mathSummaries
-      : selectedSubject === 'الهندسة الزراعية'
-        ? agriculturalSummaries
-        : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
-          ? economicsSummaries
-          : summaries
 
   const [progressLoadedFor, setProgressLoadedFor] = useState(null)
 
@@ -2207,7 +2184,23 @@ const question = level?.questions?.[questionIndex]
     { text: 'حل اختبار علم النبات', done: false },
     { text: 'قراءة الملخص', done: false }
   ])
+const activeLevelsData = {
+  'علم النبات': levelsData,
+  'الهندسة الزراعية': agriculturalLevelsData,
+  'أساسيات الاقتصاد وإدارة الأعمال الزراعية': economicsLevelsData,
+  'الرياضيات': mathLevelsData
+}[selectedSubject]
 
+const activeSummaries = {
+  'علم النبات': summaries,
+  'الهندسة الزراعية': agriculturalSummaries,
+  'أساسيات الاقتصاد وإدارة الأعمال الزراعية': economicsSummaries,
+  'الرياضيات': mathSummaries
+}[selectedSubject]
+
+const level = activeLevelsData.find(l => l.id === selectedLevel)
+const question = level?.questions[questionIndex]
+const doneTasks = tasks.filter(t => t.done).length
   useEffect(() => {
     if (!user) {
       setUnlocked([1])
@@ -2480,22 +2473,19 @@ function revealEssayAnswer() {
                 <div className="target-icon"><Target size={27} /></div>
               </div>
 
-             <div className="progress-info">
-  <span>تقدم المهام</span>
-  <strong>
-    {tasks.length
-      ? Math.round(tasks.filter(task => task.done).length / tasks.length * 100)
-      : 0}%
-  </strong>
-</div>
+              <div className="progress-info">
+                <span>تقدم المهام</span>
+                <strong>
+                  {tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0}%
+                </strong>
+              </div>
 
-<div className="progress-track">
-  <div style={{
-    width: `${tasks.length
-      ? tasks.filter(task => task.done).length / tasks.length * 100
-      : 0}%`
-  }} />
-</div>
+              <div className="progress-track">
+                <div style={{
+                  width: `${tasks.length ? doneTasks / tasks.length * 100 : 0}%`
+                }} />
+              </div>
+
               <p>كل مهمة تنجزها تقربك من هدفك.</p>
             </section>
 
@@ -2813,39 +2803,14 @@ function revealEssayAnswer() {
         {active === 'الملخصات' && (
           <section className="page-section">
             <div className="page-title">
-              {selectedSubject === 'الرياضيات' && (
-  <div className="math-doctor">
-    <span>إشراف وتدريس</span>
-    <h2>د. محمد نصر</h2>
-    <p>مادة الرياضيات</p>
-  </div>
-)}
-
-{selectedSubject === 'علم النبات' && (
-  <div className="math-doctor">
-    <span>إشراف وتدريس</span>
-    <h2>د. مها كونه</h2>
-    <p>مادة علم النبات</p>
-  </div>
-)}
-
-{selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية' && (
-  <div className="math-doctor">
-    <span>إشراف وتدريس</span>
-    <h2>د. سامح شهاب</h2>
-    <p>أساسيات الاقتصاد وإدارة الأعمال الزراعية</p>
-  </div>
-)}
               
              <h2>ملخصات {selectedSubject}</h2>
 <p>
-  {selectedSubject === 'الرياضيات'
-    ? '4 وحدات تفاعلية للقوانين والأمثلة والمسائل المحلولة'
-    : selectedSubject === 'الهندسة الزراعية'
-      ? 'خمسة فصول للمراجعة والفهم والتدريب'
-      : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
-        ? '10 فصول للمراجعة والفهم والتدريب'
-        : 'مراجعة مركزة للمحاضرات السبعة'}
+  {selectedSubject === 'الهندسة الزراعية'
+    ? 'خمسة فصول للمراجعة والفهم والتدريب'
+    : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
+      ? '10 فصول للمراجعة والفهم والتدريب'
+      : 'مراجعة مركزة للمحاضرات السبعة'}
 </p>
             </div>
 
