@@ -1,0 +1,222 @@
+.horti-lab {
+  --gold: #e5bd68;
+  width: 100%;
+  padding: 20px 14px 30px;
+  box-sizing: border-box;
+  color: #f4eee1;
+  font-family: 'Cairo', sans-serif;
+  background: radial-gradient(ellipse at top, #302413, transparent 45%),
+    linear-gradient(160deg, #080909, #11100d 55%, #080909);
+}
+
+.horti-lab * {
+  box-sizing: border-box;
+}
+
+.horti-heading {
+  text-align: center;
+  padding: 12px 5px 20px;
+}
+
+.horti-heading > span {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 900;
+  direction: ltr;
+}
+
+.horti-heading h2 {
+  color: #f5d58f;
+  font-size: clamp(21px, 5vw, 29px);
+  font-weight: 900;
+  margin: 10px 0;
+}
+
+.horti-heading p {
+  color: #bdb5a6;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.horti-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.horti-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 4px;
+  border: 1px solid #8d6a32;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #211b10, #11110f);
+}
+
+.horti-stats strong {
+  color: #f2cf83;
+  font-size: 21px;
+}
+
+.horti-stats span {
+  color: #b9ad96;
+  font-size: 10px;
+}
+
+.horti-list-title {
+  color: #efd08e;
+  font-size: 14px;
+}
+
+.horti-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 5px 0 12px;
+}
+
+.horti-tabs button {
+  flex: 0 0 auto;
+  padding: 10px 13px;
+  border: 1px solid #574322;
+  border-radius: 12px;
+  background: #211b11;
+  color: #d1c4a9;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.horti-tabs button.active {
+  background: linear-gradient(135deg, #e9c779, #a77a35);
+  color: #171109;
+  border-color: #e3bb6b;
+}
+
+.horti-current {
+  margin: 12px 0;
+}
+
+.horti-current span {
+  color: #d9b66e;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.horti-current h3 {
+  color: #f4dfb2;
+  margin: 3px 0;
+  font-size: 18px;
+}
+
+.horti-view {
+  overflow: hidden;
+  border: 1px solid #a17b3d;
+  border-radius: 18px;
+  background: #0a0b0a;
+  box-shadow: 0 8px 30px #000a, 0 0 18px #c69a4930;
+}
+
+.horti-view-label {
+  padding: 12px;
+  text-align: center;
+  color: #e9c779;
+  font-size: 10px;
+  background: #17130d;
+}
+
+.horti-canvas {
+  width: 100%;
+  height: 390px;
+  min-height: 350px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #263326, #080a09);
+  touch-action: pan-y;
+}
+
+.horti-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.horti-info {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #806233;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #211b11, #11110f);
+}
+
+.horti-info > span {
+  color: #d8b66e;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.horti-info h3 {
+  color: #f1dba9;
+  font-size: 16px;
+  margin: 7px 0 3px;
+}
+
+.horti-info small {
+  color: #d9b66e;
+  direction: ltr;
+}
+
+.horti-info p {
+  color: #c4bcad;
+  font-size: 11px;
+  line-height: 1.9;
+  margin-bottom: 0;
+}
+
+.horti-owner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px solid #574322;
+  color: #e9c779;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.horti-owner span {
+  color: #b9ad96;
+  font-size: 10px;
+}
+
+@media (min-width: 700px) {
+  .horti-lab {
+    max-width: 900px;
+    margin: auto;
+    padding: 26px;
+  }
+
+  .horti-canvas {
+    height: 500px;
+  }
+
+  .horti-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 380px) {
+  .horti-lab {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .horti-canvas {
+    height: 350px;
+  }
+}

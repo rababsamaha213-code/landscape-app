@@ -9,6 +9,9 @@ import {
   Leaf, Award, Download
 } from 'lucide-react'
 import ThreeDLab from './ThreeDLab'
+import Horticulture3DLab from './Horticulture3DLab'
+import { horticultureSummaries, horticultureLevelsData } from './horticultureData'
+import { Sprout } from 'lucide-react'
 import './App.css'
 
 const OWNER = 'رباب سماحه مختار'
@@ -44,6 +47,12 @@ const subjects = [
     icon: ChartNoAxesCombined,
     color: 'gold'
   },
+  {
+  name: 'إنتاج البساتين',
+  detail: '8 وحدات علمية ومعمل 3D',
+  icon: Leaf,
+  color: 'gold'
+},
   {
     name: 'الرياضيات',
     detail: '4 وحدات تفاعلية',
@@ -2047,7 +2056,8 @@ const pageIcons = [
   Clock3,
   ChartNoAxesCombined,
   Leaf,
-  UserRound
+  UserRound,
+  Sprout
 ]
 
 function App() {
@@ -2141,8 +2151,11 @@ function App() {
 
     window.addEventListener('beforeinstallprompt', handleInstall)
 
-   if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(console.error)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .catch(error => console.log('PWA registration error:', error))
+      })
     }
 
     return () => {
@@ -2162,6 +2175,7 @@ function App() {
   }
 
   const [active, setActive] = useState('الرئيسية')
+  const [selectedLab, setSelectedLab] = useState('')
   const [selectedSubject, setSelectedSubject] = useState('علم النبات')
   const [selectedLevel, setSelectedLevel] = useState(null)
   const [questionIndex, setQuestionIndex] = useState(0)
@@ -2185,6 +2199,7 @@ function App() {
     { text: 'قراءة الملخص', done: false }
   ])
 const activeLevelsData = {
+  'إنتاج البساتين': horticultureLevelsData,
   'علم النبات': levelsData,
   'الهندسة الزراعية': agriculturalLevelsData,
   'أساسيات الاقتصاد وإدارة الأعمال الزراعية': economicsLevelsData,
@@ -2195,9 +2210,9 @@ const activeSummaries = {
   'علم النبات': summaries,
   'الهندسة الزراعية': agriculturalSummaries,
   'أساسيات الاقتصاد وإدارة الأعمال الزراعية': economicsSummaries,
-  'الرياضيات': mathSummaries
+  'الرياضيات': mathSummaries,
+  'إنتاج البساتين': horticultureSummaries
 }[selectedSubject]
-
 const level = activeLevelsData.find(l => l.id === selectedLevel)
 const question = level?.questions[questionIndex]
 const doneTasks = tasks.filter(t => t.done).length
@@ -2828,24 +2843,68 @@ function revealEssayAnswer() {
       </h3>
 
       {activeSummaries
-        .filter(item => item.level === number)
-        .map(item => (
-          <details className="summary-card" key={item.title}>
-            <summary>
-              <BookMarked size={19} />
-              <span>{item.title}</span>
-              <ChevronLeft size={17} />
-            </summary>
-            <p>{item.content}</p>
-          </details>
-        ))}
+  .filter(item =>
+    item.level === number ||
+    (selectedSubject === 'إنتاج البساتين' && item.id === number)
+  )
+  .map(item => (
+    <details className="summary-card" key={item.title}>
+      <summary>
+        <BookMarked size={19} />
+        <span>{item.title}</span>
+        <ChevronLeft size={17} />
+      </summary>
+      <p style={{ whiteSpace: 'pre-line' }}>{item.content}</p>
+    </details>
+  ))}
     </div>
   )
 })}
           </section>
         )}
 
-        {active === 'المعمل 3D' && <ThreeDLab />}
+       {active === 'المعمل 3D' && (
+  <section className="page-section">
+    {!selectedLab ? (
+      <>
+        <div className="page-title">
+          <h2>المعمل 3D</h2>
+          <p>اختاري المعمل الذي تريدين الدخول إليه</p>
+        </div>
+
+        <button
+          className="primary-button"
+          onClick={() => setSelectedLab('plant')}
+        >
+          🌿 مملكة النبات
+        </button>
+
+        <button
+          className="secondary-button"
+          onClick={() => setSelectedLab('horticulture')}
+        >
+          🌺 إنتاج البساتين
+        </button>
+      </>
+    ) : (
+      <>
+        <button
+          className="secondary-button"
+          onClick={() => setSelectedLab('')}
+        >
+          <ChevronLeft size={18} />
+          العودة إلى اختيار المعمل
+        </button>
+
+        {selectedLab === 'plant' && <ThreeDLab />}
+
+        {selectedLab === 'horticulture' && (
+          <Horticulture3DLab />
+        )}
+      </>
+    )}
+  </section>
+)}
 
         {active === 'المذاكرة' && (
           <StudyTimer
@@ -2989,7 +3048,10 @@ function revealEssayAnswer() {
             <button
               key={page}
               className={active === page ? 'nav-item active' : 'nav-item'}
-              onClick={() => navigate(page)}
+              onClick={() => {
+  setSelectedLab('')
+  navigate(page)
+}}
             >
               <Icon size={21} />
               <span>{page}</span>
