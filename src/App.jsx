@@ -23,7 +23,7 @@ function loadProgress() {
   }
 }
 
-const initialProgress = loadProgress()
+
 
 const subjects = [
   {
@@ -41,6 +41,12 @@ const subjects = [
   {
     name: 'أساسيات الاقتصاد وإدارة الأعمال الزراعية',
     detail: '10 فصول علمية',
+    icon: ChartNoAxesCombined,
+    color: 'gold'
+  },
+  {
+    name: 'الرياضيات',
+    detail: '4 وحدات تفاعلية',
     icon: ChartNoAxesCombined,
     color: 'gold'
   }
@@ -1626,7 +1632,402 @@ const economicsLevelsData = [
     ]
   }
 ];
-  // بنك أسئلة الاقتصاد هيتضاف هنا
+  const mathSummaries = [
+  {
+    level: 1,
+    title: 'قواعد المصفوفات',
+    content: `المصفوفة ترتيب مستطيل من العناصر في صفوف وأعمدة. رتبتها m × n، حيث m عدد الصفوف وn عدد الأعمدة.
+
+الجمع والطرح: يشترط تساوي عدد الصفوف والأعمدة في المصفوفتين.
+
+الضرب: عدد أعمدة المصفوفة الأولى يجب أن يساوي عدد صفوف الثانية. إذا كانت A رتبتها m × k وB رتبتها k × n فالناتج رتبته m × n.
+
+مقلوب المصفوفة الثنائية:
+إذا كانت A = [[a,b],[c,d]] فإن المحدد Δ = ad - bc.
+يشترط أن Δ لا يساوي صفرًا.
+A⁻¹ = 1/Δ × [[d,-b],[-c,a]].
+
+مثال: إذا كانت A = [[2,5],[3,4]] فإن Δ = 8 - 15 = -7، والمقلوب = 1/-7 × [[4,-5],[-3,2]].`
+  },
+  {
+    level: 2,
+    title: 'المحددات وحل المجاهيل',
+    content: `المحدد لا يُحسب إلا للمصفوفات المربعة.
+
+محدد المصفوفة الثنائية:
+|a b; c d| = ad - bc.
+
+في المحدد الثلاثي نستخدم التوسع حسب صف أو عمود، مع مراعاة إشارات المتممات:
++ - +
+- + -
++ - +
+
+إذا كانت المصفوفة مثلثية، فقيمة المحدد تساوي حاصل ضرب عناصر القطر الرئيسي.
+
+مثال مثلثي:
+|sin x  -cos x; cos x  sin x|
+= sin²x + cos²x = 1.
+
+مثال إيجاد مجهول:
+|x 3; 1 x| = 1
+إذن x² - 3 = 1، ومنها x = ±2.`
+  },
+  {
+    level: 3,
+    title: 'التفاضل والنهايات',
+    content: `توجد النهاية إذا تساوت النهاية اليمنى والنهاية اليسرى.
+
+الاتصال عند نقطة يتطلب:
+1. أن تكون الدالة معرفة عند النقطة.
+2. أن تكون النهاية موجودة.
+3. أن تساوي النهاية قيمة الدالة عند النقطة.
+
+طرق معالجة الصورة 0/0:
+- التحليل إلى عوامل.
+- الضرب في المرافق.
+- القسمة التركيبية.
+- استخدام قوانين النهايات.
+
+قانون مهم:
+lim (xⁿ - aⁿ)/(xᵐ - aᵐ) عندما x تقترب من a = (n/m) × a^(n-m).
+
+نهايات اللانهاية:
+عند تساوي درجتي البسط والمقام تكون النهاية نسبة المعاملين الرئيسيين.
+
+النهايات المثلثية:
+lim sin(ax)/(bx) عندما x تقترب من صفر = a/b.
+وكذلك lim tan(ax)/(bx) = a/b.`
+  },
+  {
+    level: 4,
+    title: 'التكامل وتطبيقاته',
+    content: `تكامل الدالة الأسية:
+∫ e^(ax) dx = e^(ax)/a + C.
+
+إذا كان البسط مشتقة المقام:
+∫ f'(x)/f(x) dx = ln|f(x)| + C.
+
+التكامل بالتعويض: نختار u لتبسيط التعبير.
+التكامل بالتجزئة: نستخدمه عند تكامل حاصل ضرب دالتين.
+
+إيجاد معادلة المنحنى:
+إذا كان y' = x√(x²+1)، فإن:
+y = (1/3)(x²+1)^(3/2) + C.
+وباستخدام النقطة (0,1) نجد C = 2/3.
+
+المساحة تحت المنحنى:
+M = ∫ من a إلى b |y| dx.
+
+حجم الدوران حول محور السينات:
+V = π ∫ من a إلى b y² dx.
+
+حجم الدوران حول محور الصادات:
+V = π ∫ من c إلى d x² dy.`
+  }
+]
+
+const mathLevelsData = [
+  {
+    id: 1,
+    title: 'المصفوفات والتطبيقات الخطية',
+    icon: '▦',
+    questions: [
+      {
+        type: 'mcq',
+        q: 'إذا كانت المصفوفة تتكون من 3 صفوف و2 عمود، فما رتبتها؟',
+        options: ['2 × 3', '3 × 2', '3 × 3', '2 × 2'],
+        correct: 1,
+        explanation: 'تُكتب الرتبة بعدد الصفوف أولًا ثم عدد الأعمدة.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما الشرط الأساسي لجمع مصفوفتين؟',
+        options: ['تساوي عدد الصفوف فقط', 'تساوي عدد الأعمدة فقط', 'تساوي الرتبتين تمامًا', 'أن تكونا مربعتين'],
+        correct: 2,
+        explanation: 'يجب أن تتساوى أبعاد المصفوفتين في الصفوف والأعمدة.'
+      },
+      {
+        type: 'mcq',
+        q: 'إذا كانت A من الرتبة 2×3 وB من الرتبة 3×1، فما رتبة AB؟',
+        options: ['2 × 1', '3 × 2', '3 × 1', '2 × 3'],
+        correct: 0,
+        explanation: 'الضرب ممكن لأن 3 أعمدة في الأولى تساوي 3 صفوف في الثانية، والناتج 2×1.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما محدد المصفوفة [[2,5],[3,4]]؟',
+        options: ['23', '-7', '7', '-23'],
+        correct: 1,
+        explanation: 'المحدد = 2×4 - 5×3 = 8 - 15 = -7.'
+      },
+      {
+        type: 'mcq',
+        q: 'متى يكون للمصفوفة الثنائية مقلوب؟',
+        options: ['عندما يكون محددها صفرًا', 'عندما يكون محددها لا يساوي صفرًا', 'عندما تكون جميع عناصرها موجبة', 'دائمًا'],
+        correct: 1,
+        explanation: 'يشترط وجود محدد غير صفري حتى يكون للمصفوفة مقلوب.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما ناتج ضرب [[2,4],[3,1]] في [[2],[5]]؟',
+        options: ['[[24],[11]]', '[[10],[8]]', '[[14],[15]]', '[[20],[11]]'],
+        correct: 0,
+        explanation: 'الصف الأول: 2×2 + 4×5 = 24، والثاني: 3×2 + 1×5 = 11.'
+      },
+      {
+        type: 'tf',
+        q: 'يمكن جمع مصفوفتين مختلفتين في الرتبة.',
+        options: ['صح', 'خطأ'],
+        correct: 1,
+        explanation: 'لا بد من تساوي الرتبتين لإجراء الجمع.'
+      },
+      {
+        type: 'tf',
+        q: 'إذا كان محدد المصفوفة يساوي صفرًا فلا يكون لها مقلوب.',
+        options: ['صح', 'خطأ'],
+        correct: 0,
+        explanation: 'المصفوفة تكون منفردة ولا تمتلك مقلوبًا عندما يكون محددها صفرًا.'
+      },
+      {
+        type: 'essay',
+        q: 'اشرح شروط ضرب مصفوفتين مع توضيح رتبة الناتج.',
+        answer: 'يشترط أن يساوي عدد أعمدة المصفوفة الأولى عدد صفوف المصفوفة الثانية. إذا كانت الأولى m×k والثانية k×n فإن رتبة الناتج m×n.',
+        explanation: 'هذا الشرط يضمن إمكانية إجراء الضرب بين الصفوف والأعمدة.'
+      },
+      {
+        type: 'essay',
+        q: 'أوجد مقلوب المصفوفة [[2,5],[3,4]].',
+        answer: 'المحدد = 2×4 - 5×3 = -7. المصفوفة المرافقة = [[4,-5],[-3,2]]. إذن المقلوب = [[-4/7,5/7],[3/7,-2/7]].',
+        explanation: 'نحسب المحدد أولًا، ثم نبدل عنصري القطر الرئيسي ونعكس إشارتي العنصرين الآخرين، ثم نقسم على المحدد.'
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: 'المحددات وحل المجاهيل',
+    icon: '▤',
+    questions: [
+      {
+        type: 'mcq',
+        q: 'أي المصفوفات يمكن حساب محددها؟',
+        options: ['2×3', '3×2', '2×2', '1×3'],
+        correct: 2,
+        explanation: 'المحدد يُحسب للمصفوفات المربعة فقط.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما قيمة المحدد [[2,3],[4,5]]؟',
+        options: ['-2', '2', '22', '10'],
+        correct: 0,
+        explanation: '2×5 - 3×4 = 10 - 12 = -2.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما ترتيب إشارات التوسع في الصف الأول للمحدد الثلاثي؟',
+        options: ['+ + +', '+ - +', '- + -', '- - +'],
+        correct: 1,
+        explanation: 'إشارات المتممات في الصف الأول هي موجب ثم سالب ثم موجب.'
+      },
+      {
+        type: 'mcq',
+        q: 'إذا كانت المصفوفة مثلثية، فإن محددها يساوي:',
+        options: ['مجموع عناصرها', 'حاصل ضرب عناصر القطر الرئيسي', 'صفر دائمًا', 'مجموع القطر الرئيسي'],
+        correct: 1,
+        explanation: 'في المصفوفة المثلثية يساوي المحدد حاصل ضرب عناصر القطر الرئيسي.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما قيمة المحدد [[sin x,-cos x],[cos x,sin x]]؟',
+        options: ['صفر', 'sin x', '1', '-1'],
+        correct: 2,
+        explanation: 'يساوي sin²x + cos²x، وبحسب متطابقة فيثاغورس يساوي 1.'
+      },
+      {
+        type: 'mcq',
+        q: 'إذا كان x² - 3 = 1، فما قيمتا x؟',
+        options: ['2 فقط', '−2 فقط', '±2', '±4'],
+        correct: 2,
+        explanation: 'x² = 4، وبالتالي x = 2 أو x = -2.'
+      },
+      {
+        type: 'tf',
+        q: 'المحدد يمكن أن يكون لمصفوفة غير مربعة.',
+        options: ['صح', 'خطأ'],
+        correct: 1,
+        explanation: 'المحدد يشترط أن تكون المصفوفة مربعة.'
+      },
+      {
+        type: 'tf',
+        q: 'حاصل ضرب عناصر القطر الرئيسي يساوي المحدد في المصفوفة المثلثية.',
+        options: ['صح', 'خطأ'],
+        correct: 0,
+        explanation: 'هذه قاعدة المحددات للمصفوفات المثلثية.'
+      },
+      {
+        type: 'essay',
+        q: 'اشرح قاعدة الإشارات عند فك المحدد الثلاثي.',
+        answer: 'تكون إشارات المتممات بالتبادل، والصف الأول: موجب، سالب، موجب. والصف الثاني: سالب، موجب، سالب. والصف الثالث: موجب، سالب، موجب.',
+        explanation: 'تُستخدم الإشارات عند التوسع حسب أي صف أو عمود.'
+      },
+      {
+        type: 'essay',
+        q: 'حل المعادلة المحددية |x 3; 1 x| = 1.',
+        answer: 'x² - 3 = 1، إذن x² = 4، وبالتالي x = ±2.',
+        explanation: 'نحسب المحدد الثنائي باستخدام حاصل ضرب القطر الرئيسي ناقص حاصل ضرب القطر الآخر.'
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: 'التفاضل والنهايات',
+    icon: '∫',
+    questions: [
+      {
+        type: 'mcq',
+        q: 'متى توجد النهاية عند نقطة؟',
+        options: ['إذا تساوت النهاية اليمنى واليسرى', 'إذا اختلفتا', 'إذا كانت الدالة موجبة', 'إذا كانت الدالة كثيرة حدود فقط'],
+        correct: 0,
+        explanation: 'وجود النهاية يتطلب تساوي النهاية من اليمين واليسار.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما شروط الاتصال عند نقطة؟',
+        options: ['وجود الدالة فقط', 'وجود النهاية فقط', 'وجود الدالة والنهاية وتساويهما', 'أن تكون النهاية صفرًا'],
+        correct: 2,
+        explanation: 'يجب أن تكون الدالة معرفة، والنهاية موجودة، وتساوي قيمة الدالة.'
+      },
+      {
+        type: 'mcq',
+        q: 'أي طريقة مناسبة غالبًا لإزالة عدم التعيين عند وجود جذر؟',
+        options: ['الضرب في المرافق', 'الجمع المباشر', 'التربيع دائمًا', 'حذف المقام'],
+        correct: 0,
+        explanation: 'الضرب في المرافق يساعد على التخلص من الجذور وإزالة الصورة غير المعينة.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما قيمة النهاية lim عندما x→4 للتعبير (x³−15x−4)/(x−4)؟',
+        options: ['16', '24', '33', '40'],
+        correct: 2,
+        explanation: 'بعد القسمة على (x−4) نحصل على x²+4x+1، وبالتعويض تكون النتيجة 33.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما قيمة النهاية lim عندما x→−3 للتعبير (x⁵+243)/(x⁴−81)؟',
+        options: ['15/4', '−15/4', '−5/4', '5/4'],
+        correct: 1,
+        explanation: 'بتطبيق القانون تكون (5/4)×(-3) = -15/4.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما قيمة lim عندما x→∞ للتعبير (5x³+4x²−3)/(2x³+7x−5)؟',
+        options: ['5/2', '2/5', '5', '2'],
+        correct: 0,
+        explanation: 'درجتا البسط والمقام متساويتان، فنأخذ نسبة المعاملين الرئيسيين 5/2.'
+      },
+      {
+        type: 'tf',
+        q: 'إذا اختلفت النهاية اليمنى عن النهاية اليسرى فإن النهاية الكلية غير موجودة.',
+        options: ['صح', 'خطأ'],
+        correct: 0,
+        explanation: 'تساوي النهايتين من شروط وجود النهاية.'
+      },
+      {
+        type: 'tf',
+        q: 'إذا تساوت درجتا البسط والمقام في نهاية عند اللانهاية، نأخذ نسبة المعاملين الرئيسيين.',
+        options: ['صح', 'خطأ'],
+        correct: 0,
+        explanation: 'هذه قاعدة النهايات عند اللانهاية عندما تتساوى الدرجات.'
+      },
+      {
+        type: 'essay',
+        q: 'اذكر شروط اتصال الدالة عند نقطة.',
+        answer: 'أن تكون الدالة معرفة عند النقطة، وأن تكون النهاية موجودة، وأن تساوي النهاية قيمة الدالة عند النقطة.',
+        explanation: 'إذا اختل أي شرط من هذه الشروط فلا تكون الدالة متصلة عند النقطة.'
+      },
+      {
+        type: 'essay',
+        q: 'اشرح طرق إزالة حالة عدم التعيين 0/0.',
+        answer: 'من الطرق التحليل الجبري، والضرب في المرافق عند وجود جذور، والقسمة التركيبية، واستخدام قوانين النهايات المناسبة.',
+        explanation: 'نختار الطريقة وفق شكل التعبير الرياضي.'
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: 'التكامل والتطبيقات الهندسية',
+    icon: '∑',
+    questions: [
+      {
+        type: 'mcq',
+        q: 'ما تكامل e^(ax)؟',
+        options: ['a e^(ax)+C', 'e^(ax)/a+C', 'e^(x)+C', 'a/e^(x)+C'],
+        correct: 1,
+        explanation: 'تكامل e^(ax) يساوي e^(ax)/a + C عندما a لا يساوي صفرًا.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما ناتج تكامل f′(x)/f(x)؟',
+        options: ['f(x)+C', 'ln|f(x)|+C', 'e^f+C', 'f′(x)+C'],
+        correct: 1,
+        explanation: 'هذه قاعدة البسط مشتقة المقام.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما القانون المستخدم لحساب المساحة تحت المنحنى؟',
+        options: ['تكامل y²', 'تكامل |y| بالنسبة إلى x', 'مشتقة y', 'تكامل x² بالنسبة إلى y دائمًا'],
+        correct: 1,
+        explanation: 'المساحة بين المنحنى ومحور السينات تُحسب بتكامل القيمة المطلقة للدالة.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما قانون حجم الدوران حول محور السينات؟',
+        options: ['π∫y² dx', 'π∫x² dy', '∫y dx', '2π∫x dy'],
+        correct: 0,
+        explanation: 'حجم الدوران حول محور السينات يساوي π في تكامل مربع نصف القطر بالنسبة إلى x.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما مساحة المنطقة تحت المنحنى y=4−x² بين −2 و2؟',
+        options: ['16/3', '32/3', '8', '4'],
+        correct: 1,
+        explanation: 'التكامل من -2 إلى 2 للدالة 4−x² يساوي 32/3 وحدة مربعة.'
+      },
+      {
+        type: 'mcq',
+        q: 'ما حجم دوران y=x²+2 حول محور السينات من −2 إلى 2؟',
+        options: ['376π/15', '752π/15', '8π', '32π/3'],
+        correct: 1,
+        explanation: 'نحسب π∫ من -2 إلى 2 (x²+2)² dx فنحصل على 752π/15.'
+      },
+      {
+        type: 'tf',
+        q: 'التكامل بالتجزئة يستخدم لتكامل حاصل ضرب دالتين في حالات مناسبة.',
+        options: ['صح', 'خطأ'],
+        correct: 0,
+        explanation: 'التجزئة طريقة مهمة لتكامل حاصل ضرب دوال مختلفة.'
+      },
+      {
+        type: 'tf',
+        q: 'حجم الدوران حول محور الصادات يمكن حسابه بالقانون π∫x² dy.',
+        options: ['صح', 'خطأ'],
+        correct: 0,
+        explanation: 'نستخدم مربع نصف القطر x بالنسبة إلى المتغير y.'
+      },
+      {
+        type: 'essay',
+        q: 'اشرح كيف نوجد معادلة منحنى إذا عُلم ميل المماس عند أي نقطة.',
+        answer: 'نكامل ميل المماس y′ لإيجاد y، ثم نستخدم النقطة المعطاة لإيجاد ثابت التكامل C.',
+        explanation: 'التكامل يعكس عملية التفاضل، والشرط الابتدائي يحدد ثابت التكامل.'
+      },
+      {
+        type: 'essay',
+        q: 'اذكر قانوني حجم الدوران حول محوري السينات والصادات.',
+        answer: 'حول محور السينات: V = π∫ من a إلى b y² dx. حول محور الصادات: V = π∫ من c إلى d x² dy.',
+        explanation: 'نستخدم مربع نصف قطر الدوران ونكامل بالنسبة إلى المتغير المناسب.'
+      }
+    ]
+  }
+]
 const pages = [
   'الرئيسية',
   'المواد',
@@ -1772,64 +2173,107 @@ function App() {
   const [showEssayAnswer, setShowEssayAnswer] = useState(false)
   const [score, setScore] = useState(0)
   const [finished, setFinished] = useState(false)
+  // تحديد بيانات المادة المختارة
+  const activeLevelsData =
+    selectedSubject === 'الرياضيات'
+      ? mathLevelsData
+      : selectedSubject === 'الهندسة الزراعية'
+        ? agriculturalLevelsData
+        : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
+          ? economicsLevelsData
+          : levelsData
+          const level = activeLevelsData.find(item => item.id === selectedLevel)
+const question = level?.questions?.[questionIndex]
 
-  const [unlocked, setUnlocked] = useState(
-    initialProgress.unlocked || [1]
-  )
+  const activeSummaries =
+    selectedSubject === 'الرياضيات'
+      ? mathSummaries
+      : selectedSubject === 'الهندسة الزراعية'
+        ? agriculturalSummaries
+        : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
+          ? economicsSummaries
+          : summaries
 
-  const [completed, setCompleted] = useState(
-    initialProgress.completed || []
-  )
+  const [progressLoadedFor, setProgressLoadedFor] = useState(null)
 
-  const [bestScores, setBestScores] = useState(
-    initialProgress.bestScores || {}
-  )
-
-  const [studySeconds, setStudySeconds] = useState(
-    initialProgress.studySeconds || 0
-  )
-
+  const [unlocked, setUnlocked] = useState([1])
+  const [completed, setCompleted] = useState([])
+  const [bestScores, setBestScores] = useState({})
+  const [studySeconds, setStudySeconds] = useState(0)
   const [quizSeconds, setSecondsForQuiz] = useState(0)
 
-  const [tasks, setTasks] = useState(
-    initialProgress.tasks || [
-      { text: 'مراجعة المحاضرة الأولى', done: false },
-      { text: 'حل اختبار علم النبات', done: false },
-      { text: 'قراءة الملخص', done: false }
-    ]
-  )
-
- const activeLevelsData =
-  selectedSubject === 'الهندسة الزراعية'
-    ? agriculturalLevelsData
-    : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
-      ? economicsLevelsData
-      : levelsData
-
-const activeSummaries =
-  selectedSubject === 'الهندسة الزراعية'
-    ? agriculturalSummaries
-    : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
-      ? economicsSummaries
-      : summaries
-
-const level = activeLevelsData.find(item => item.id === selectedLevel)
-  const question = level?.questions[questionIndex]
-  const doneTasks = tasks.filter(task => task.done).length
+  const [tasks, setTasks] = useState([
+    { text: 'مراجعة المحاضرة الأولى', done: false },
+    { text: 'حل اختبار علم النبات', done: false },
+    { text: 'قراءة الملخص', done: false }
+  ])
 
   useEffect(() => {
+    if (!user) {
+      setUnlocked([1])
+      setCompleted([])
+      setBestScores({})
+      setStudySeconds(0)
+      setTasks([
+        { text: 'مراجعة المحاضرة الأولى', done: false },
+        { text: 'حل اختبار علم النبات', done: false },
+        { text: 'قراءة الملخص', done: false }
+      ])
+      setProgressLoadedFor(null)
+      return
+    }
+
+    setProgressLoadedFor(null)
+
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        unlocked,
-        completed,
-        bestScores,
-        studySeconds,
-        tasks
-      }))
+      const saved = localStorage.getItem(
+        `${STORAGE_KEY}-${user.id}`
+      )
+
+      const progress = saved ? JSON.parse(saved) : {}
+
+      setUnlocked(progress.unlocked || [1])
+      setCompleted(progress.completed || [])
+      setBestScores(progress.bestScores || {})
+      setStudySeconds(progress.studySeconds || 0)
+      setTasks(progress.tasks || [
+        { text: 'مراجعة المحاضرة الأولى', done: false },
+        { text: 'حل اختبار علم النبات', done: false },
+        { text: 'قراءة الملخص', done: false }
+      ])
+
+      setProgressLoadedFor(user.id)
+    } catch (error) {
+      console.error('Landscape load error:', error)
+    }
+  }, [user?.id])
+
+  useEffect(() => {
+    if (!user || progressLoadedFor !== user.id) return
+
+    try {
+      localStorage.setItem(
+        `${STORAGE_KEY}-${user.id}`,
+        JSON.stringify({
+          unlocked,
+          completed,
+          bestScores,
+          studySeconds,
+          tasks
+        })
+      )
     } catch (error) {
       console.error('Landscape save error:', error)
     }
-  }, [unlocked, completed, bestScores, studySeconds, tasks])
+  }, [
+    user?.id,
+    progressLoadedFor,
+    unlocked,
+    completed,
+    bestScores,
+    studySeconds,
+    tasks
+  ])
 
   useEffect(() => {
     if (!question || question.type !== 'timed' || answered || finished) return
@@ -2036,19 +2480,22 @@ function revealEssayAnswer() {
                 <div className="target-icon"><Target size={27} /></div>
               </div>
 
-              <div className="progress-info">
-                <span>تقدم المهام</span>
-                <strong>
-                  {tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0}%
-                </strong>
-              </div>
+             <div className="progress-info">
+  <span>تقدم المهام</span>
+  <strong>
+    {tasks.length
+      ? Math.round(tasks.filter(task => task.done).length / tasks.length * 100)
+      : 0}%
+  </strong>
+</div>
 
-              <div className="progress-track">
-                <div style={{
-                  width: `${tasks.length ? doneTasks / tasks.length * 100 : 0}%`
-                }} />
-              </div>
-
+<div className="progress-track">
+  <div style={{
+    width: `${tasks.length
+      ? tasks.filter(task => task.done).length / tasks.length * 100
+      : 0}%`
+  }} />
+</div>
               <p>كل مهمة تنجزها تقربك من هدفك.</p>
             </section>
 
@@ -2369,11 +2816,13 @@ function revealEssayAnswer() {
               
              <h2>ملخصات {selectedSubject}</h2>
 <p>
-  {selectedSubject === 'الهندسة الزراعية'
-    ? 'خمسة فصول للمراجعة والفهم والتدريب'
-    : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
-      ? '10 فصول للمراجعة والفهم والتدريب'
-      : 'مراجعة مركزة للمحاضرات السبعة'}
+  {selectedSubject === 'الرياضيات'
+    ? '4 وحدات تفاعلية للقوانين والأمثلة والمسائل المحلولة'
+    : selectedSubject === 'الهندسة الزراعية'
+      ? 'خمسة فصول للمراجعة والفهم والتدريب'
+      : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
+        ? '10 فصول للمراجعة والفهم والتدريب'
+        : 'مراجعة مركزة للمحاضرات السبعة'}
 </p>
             </div>
 
