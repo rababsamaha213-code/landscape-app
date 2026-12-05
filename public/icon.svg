@@ -1,50 +1,13 @@
-const CACHE_NAME = 'landscape-app-v1'
-
-const FILES_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icon.svg'
-]
-
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(FILES_TO_CACHE)
-    })
-  )
-
-  self.skipWaiting()
-})
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys => {
-      return Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    })
-  )
-
-  self.clients.claim()
-})
-
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return
-
-  event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        if (response && response.status === 200) {
-          const copy = response.clone()
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, copy)
-          })
-        }
-        return response
-      })
-      .catch(() => caches.match(event.request))
-  )
-})
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#050907"/>
+  <rect x="35" y="35" width="442" height="442" rx="90"
+        fill="#10291a" stroke="#35d07f" stroke-width="9"/>
+  <path d="M256 105 L390 175 L256 245 L122 175 Z"
+        fill="#a4ffc7"/>
+  <path d="M155 220 L155 320 Q256 400 357 320 L357 220"
+        fill="none" stroke="#35d07f" stroke-width="20"/>
+  <path d="M390 175 L390 300" stroke="#a4ffc7" stroke-width="12"/>
+  <circle cx="390" cy="320" r="18" fill="#a4ffc7"/>
+  <text x="256" y="445" font-size="55" text-anchor="middle"
+        fill="#a4ffc7" font-family="Arial" font-weight="bold">L</text>
+</svg>

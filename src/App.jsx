@@ -11,6 +11,8 @@ import {
 import ThreeDLab from './ThreeDLab'
 import Horticulture3DLab from './Horticulture3DLab'
 import { horticultureSummaries, horticultureLevelsData } from './horticultureData'
+import Physiology3DLab from './Physiology3DLab'
+import { physiologySummaries, physiologyLevelsData } from './physiologyData'
 import { Sprout } from 'lucide-react'
 import './App.css'
 
@@ -51,6 +53,12 @@ const subjects = [
   name: 'إنتاج البساتين',
   detail: '8 وحدات علمية ومعمل 3D',
   icon: Leaf,
+  color: 'gold'
+},
+{
+  name: 'فسيولوجيا النبات',
+  detail: 'فصول علمية ومعمل 3D',
+  icon: Sprout,
   color: 'gold'
 },
   {
@@ -2203,7 +2211,8 @@ const activeLevelsData = {
   'علم النبات': levelsData,
   'الهندسة الزراعية': agriculturalLevelsData,
   'أساسيات الاقتصاد وإدارة الأعمال الزراعية': economicsLevelsData,
-  'الرياضيات': mathLevelsData
+  'الرياضيات': mathLevelsData,
+  'فسيولوجيا النبات': physiologyLevelsData
 }[selectedSubject]
 
 const activeSummaries = {
@@ -2211,7 +2220,8 @@ const activeSummaries = {
   'الهندسة الزراعية': agriculturalSummaries,
   'أساسيات الاقتصاد وإدارة الأعمال الزراعية': economicsSummaries,
   'الرياضيات': mathSummaries,
-  'إنتاج البساتين': horticultureSummaries
+  'إنتاج البساتين': horticultureSummaries,
+  'فسيولوجيا النبات': physiologySummaries
 }[selectedSubject]
 const level = activeLevelsData.find(l => l.id === selectedLevel)
 const question = level?.questions[questionIndex]
@@ -2818,16 +2828,19 @@ function revealEssayAnswer() {
         {active === 'الملخصات' && (
           <section className="page-section">
             <div className="page-title">
-              
-             <h2>ملخصات {selectedSubject}</h2>
-<p>
-  {selectedSubject === 'الهندسة الزراعية'
-    ? 'خمسة فصول للمراجعة والفهم والتدريب'
-    : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
-      ? '10 فصول للمراجعة والفهم والتدريب'
-      : 'مراجعة مركزة للمحاضرات السبعة'}
-</p>
-            </div>
+  <h2>ملخصات {selectedSubject}</h2>
+  <p>
+    {selectedSubject === 'الهندسة الزراعية'
+      ? 'خمسة فصول للمراجعة والفهم والتدريب'
+      : selectedSubject === 'أساسيات الاقتصاد وإدارة الأعمال الزراعية'
+        ? '10 فصول للمراجعة والفهم والتدريب'
+        : selectedSubject === 'فسيولوجيا النبات'
+          ? 'فصلان للمراجعة والفهم والتدريب'
+          : selectedSubject === 'إنتاج البساتين'
+            ? '8 وحدات للمراجعة والفهم والتدريب'
+            : 'مراجعة مركزة للمحاضرات'}
+  </p>
+</div>
 
             {Array.from(
   { length: activeLevelsData.length },
@@ -2844,9 +2857,12 @@ function revealEssayAnswer() {
 
       {activeSummaries
   .filter(item =>
-    item.level === number ||
-    (selectedSubject === 'إنتاج البساتين' && item.id === number)
+  item.level === number ||
+  (
+    ['إنتاج البساتين', 'فسيولوجيا النبات'].includes(selectedSubject) &&
+    item.id === number
   )
+)
   .map(item => (
     <details className="summary-card" key={item.title}>
       <summary>
@@ -2885,6 +2901,12 @@ function revealEssayAnswer() {
         >
           🌺 إنتاج البساتين
         </button>
+        <button
+  className="secondary-button"
+  onClick={() => setSelectedLab('physiology')}
+>
+  🔬 فسيولوجيا النبات
+</button>
       </>
     ) : (
       <>
@@ -2901,6 +2923,9 @@ function revealEssayAnswer() {
         {selectedLab === 'horticulture' && (
           <Horticulture3DLab />
         )}
+        {selectedLab === 'physiology' && (
+  <Physiology3DLab />
+)}
       </>
     )}
   </section>

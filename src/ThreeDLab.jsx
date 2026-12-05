@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import './ThreeDLab.css'
 
 const models = [
@@ -82,6 +83,11 @@ const details = {
   ثغور: ['Stomata', 'فتحات تنظم تبادل الغازات وفقد الماء.']
 }
 
+const modelFiles = {
+  flower: '/models/flower-anatomy-model.glb',
+  cell: '/models/plant-cell-model.glb',
+  pollen: '/models/pollen-grain-model.glb'
+}
 const material = (color, roughness = 0.72, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness, ...extra })
 
@@ -90,6 +96,8 @@ export default function ThreeDLab() {
   const [selected, setSelected] = useState('flower')
   const [part, setPart] = useState(null)
   const [view, setView] = useState('model')
+  const [modelLoading, setModelLoading] = useState(false)
+const [modelError, setModelError] = useState('')
 
   useEffect(() => {
     const mount = mountRef.current
@@ -145,7 +153,12 @@ export default function ThreeDLab() {
     ground.receiveShadow = true
     scene.add(ground)
 
-    const objects = []
+   const objects = []
+let cancelled = false
+
+setModelLoading(Boolean(modelFiles[selected]))
+setModelError('')
+setPart(null)
 
     function add(geometry, color, position, name, options = {}) {
       const mesh = new THREE.Mesh(
@@ -475,23 +488,125 @@ export default function ThreeDLab() {
     }
 
     // Build selected specimen
-    const sectional = view === 'section'
-    switch (selected) {
-      case 'flower': makeFlower(); break
-      case 'cell': makeCell(sectional); break
-      case 'pollen': makePollen(sectional); break
-      case 'fern': makeFern(); break
-      case 'chara': makeChara(sectional); break
-      case 'sexorgans': makeSexOrgans(sectional); break
-      case 'marchantia': makeMarchantia(sectional); break
-      case 'sporangium': makeSporangium(sectional); break
-      case 'funaria': makeFunaria(); break
-      case 'flowerparts': makeFlowerParts(sectional); break
-      default: makeFlower()
+const sectional = view === 'section'
+
+const modelPath = modelFiles[selected]
+
+if (modelPath) {
+  const loader = new GLTFLoader()
+
+  loader.load(
+    modelPath,
+    (gltf) => {
+      const root = gltf.scene
+
+      if (cancelled) {
+        root.traverse((obj) => {
+          obj.geometry?.dispose()
+
+          if (obj.material) {
+            const materials = Array.isArray(obj.material)
+              ? obj.material
+              : [obj.material]
+
+            materials.forEach((m) => m.dispose())
+          }
+        })
+        return
+      }
+
+      const box = new THREE.Box3().setFromObject(root)
+      const size = box.getSize(new THREE.Vector3())
+      const maxDim = Math.max(size.x, size.y, size.z) || 1
+
+      root.scale.setScalar(3.6 / maxDim)
+      root.updateMatrixWorld(true)
+
+      const centeredBox = new THREE.Box3().setFromObject(root)
+      const center = centeredBox.getCenter(new THREE.Vector3())
+      root.position.sub(center)
+
+      const identifyPart = (meshName) => {
+        const name = (meshName || '').toLowerCase()
+
+        const partMap = [
+          { keys: ['cell wall', 'cellwall', 'wall', 'جدار'], part: 'جدار' },
+          { keys: ['plasma membrane', 'membrane', 'غشاء'], part: 'غشاء' },
+          { keys: ['nucleus', 'نواة'], part: 'نواة' },
+          { keys: ['chloroplast', 'plastid', 'بلاستيدة'], part: 'بلاستيدة' },
+          { keys: ['vacuole', 'فجوة'], part: 'فجوة' },
+          { keys: ['exine'], part: 'Exine' },
+          { keys: ['intine'], part: 'Intine' },
+          { keys: ['petal', 'بتلة'], part: 'بتلة' },
+          { keys: ['sepal', 'سبلة'], part: 'سبلة' },
+          { keys: ['anther', 'مئبر'], part: 'مئبر' },
+          { keys: ['pistil', 'مدقة'], part: 'مدقة' },
+          { keys: ['stem', 'ساق'], part: 'ساق' },
+          { keys: ['leaf', 'ورقة'], part: 'ورقة' }
+        ]
+
+        const match = partMap.find(item =>
+          item.keys.some(key => name.includes(key))
+        )
+
+        return match ? match.part : (meshName || 'تركيب نباتي')
+      }
+
+      root.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true
+          obj.receiveShadow = true
+          obj.userData.partName = identifyPart(obj.name)
+          objects.push(obj)
+        }
+      })
+
+      scene.add(root)
+
+      controls.target.set(0, 0, 0)
+      controls.update()
+
+      setModelLoading(false)
+      setModelError('')
+    },
+
+    (progress) => {
+      if (!cancelled && progress.total > 0) {
+        const percent = Math.round(
+          (progress.loaded / progress.total) * 100
+        )
+        console.log(`3D model loading: ${percent}%`)
+      }
+    },
+
+    (error) => {
+      console.error('3D model loading error:', error)
+
+      if (!cancelled) {
+        setModelLoading(false)
+        setModelError(
+          `تعذر تحميل المجسم. تأكدي من وجود الملف: ${modelPath}`
+        )
+      }
     }
+  )
+} else {
+  switch (selected) {
+    case 'flower': makeFlower(); break
+    case 'pollen': makePollen(sectional); break
+    case 'fern': makeFern(); break
+    case 'chara': makeChara(sectional); break
+    case 'sexorgans': makeSexOrgans(sectional); break
+    case 'marchantia': makeMarchantia(sectional); break
+    case 'sporangium': makeSporangium(sectional); break
+    case 'funaria': makeFunaria(); break
+    case 'flowerparts': makeFlowerParts(sectional); break
+    default: makeFlower()
+  }
+}
 
     // Section mode: transparent cutting plane for a clear anatomy view
-    if (sectional) {
+    if (sectional && !modelFiles[selected]) {
       const plane = new THREE.Mesh(
         new THREE.PlaneGeometry(4.8, 4.8),
         new THREE.MeshBasicMaterial({
@@ -547,6 +662,7 @@ export default function ThreeDLab() {
     window.addEventListener('resize', resize)
 
     return () => {
+      cancelled = true
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
       renderer.domElement.removeEventListener('click', onClick)
@@ -643,17 +759,33 @@ export default function ThreeDLab() {
       </div>
 
       <div className="lab-view">
-        <div className="lab-view-top">
-          <span>{view === 'model' ? 'FULL 3D SPECIMEN' : 'ANATOMICAL SECTION'}</span>
-          <span>اسحبي للتدوير • قرّبي بإصبعين</span>
-        </div>
-        <div className="lab-canvas" ref={mountRef} />
-        <div className="lab-view-foot">
-          <span>⟲ تدوير حر</span>
-          <span>＋ تكبير وتصغير</span>
-          <span>◎ اضغطي على الأجزاء</span>
-        </div>
-      </div>
+  <div className="lab-view-top">
+    <span>
+      {view === 'model' ? 'FULL 3D SPECIMEN' : 'ANATOMICAL SECTION'}
+    </span>
+    <span>اسحب للتدوير • قرّب بإصبعين</span>
+  </div>
+
+  {modelLoading && modelFiles[selected] && (
+    <div className="lab-loading">
+جاري تحميل المجسم ثلاثي الأبعاد...
+    </div>
+  )}
+
+  {modelError && modelFiles[selected] && (
+    <div className="lab-error">
+      {modelError}
+    </div>
+  )}
+
+  <div className="lab-canvas" ref={mountRef} />
+
+  <div className="lab-view-foot">
+    <span>⟲ تدوير حر</span>
+    <span>＋ تكبير وتصغير</span>
+    <span>◎ اضغط على الأجزاء</span>
+  </div>
+</div>
 
       <div className="lab-info">
         <div className="lab-info-icon">⌖</div>
