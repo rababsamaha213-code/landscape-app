@@ -85,7 +85,6 @@ const details = {
 
 const modelFiles = {
   flower: '/models/flower-anatomy-model.glb',
-  cell: '/models/plant-cell-model.glb',
   pollen: '/models/pollen-grain-model.glb'
 }
 const material = (color, roughness = 0.72, extra = {}) =>
@@ -165,6 +164,7 @@ setPart(null)
         geometry,
         options.material || material(color, options.roughness ?? 0.72, options.extra || {})
       )
+      mesh.name = name
       mesh.position.set(...position)
       mesh.castShadow = true
       mesh.receiveShadow = true
@@ -258,7 +258,12 @@ setPart(null)
     function makeCell(section) {
       const wall = new THREE.BoxGeometry(3.5, 2.3, 1.5)
       add(wall, '#78a96c', [0, 0, 0], 'جدار', {
-        extra: { transparent: true, opacity: section ? 0.35 : 0.65, side: THREE.DoubleSide }
+        extra: {
+  transparent: true,
+  opacity: section ? 0.25 : 0.35,
+  side: THREE.DoubleSide,
+  depthWrite: false
+}
       })
       add(new THREE.BoxGeometry(3.28, 2.08, 1.28), '#b8d99b', [0, 0, 0], 'غشاء', {
         extra: { transparent: true, opacity: 0.22, side: THREE.DoubleSide }
@@ -557,6 +562,8 @@ if (modelPath) {
           obj.castShadow = true
           obj.receiveShadow = true
           obj.userData.partName = identifyPart(obj.name)
+         console.log('اسم الجزء:', obj.name, '| النوع:', obj.type, '| الأب:', obj.parent?.name)
+console.log('الموقع:', obj.position, '| الحجم:', new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()))
           objects.push(obj)
         }
       })
@@ -593,6 +600,7 @@ if (modelPath) {
 } else {
   switch (selected) {
     case 'flower': makeFlower(); break
+    case 'cell': makeCell(sectional); break
     case 'pollen': makePollen(sectional); break
     case 'fern': makeFern(); break
     case 'chara': makeChara(sectional); break
@@ -631,7 +639,11 @@ if (modelPath) {
       raycaster.setFromCamera(pointer, camera)
       const hits = raycaster.intersectObjects(objects, false)
       if (hits.length) {
-        const name = hits[0].object.userData.partName
+        const clicked = hits[0].object
+const name = clicked.userData.partName || clicked.name || 'جزء غير معروف'
+
+console.log('الجزء المضغوط:', clicked)
+console.log('اسم الجزء:', name)
         const info = details[name]
         setPart({
           name,
